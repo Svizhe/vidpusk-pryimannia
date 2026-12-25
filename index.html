@@ -313,7 +313,7 @@ function key(k){
    P.c="";P.err="Немає зв'язку. Перший вхід на цьому телефоні потребує інтернету.";drawPin();});});return;}
   if(P.mode==="set1"){P.first=P.c;P.c="";P.mode="set2";drawPin();return;}
   if(P.mode==="set2"){if(P.c!==P.first){P.c="";P.mode="set1";P.err="PIN не збіглися. Введіть ще раз.";drawPin();return;}
-   const pc=P.c,nm=P.name;P.busy=1;drawPin();sha(pc).then(h=>raw({action:"setpin",name:nm,pin:pc},r=>{P.busy=0;if(r.ok){TOKEN=r.token;LASTH=h;applyBundle(r);P=null;hide();afterLogin();}else{P.c="";P.mode="set1";P.err=r.err==="busy"?"Такий PIN уже зайнятий. Придумайте інший.":(r.err==="net"?"Немає зв'язку.":"Не вдалося. Зверніться до керівника.");drawPin();}}));return;}
+   const pc=P.c,nm=P.name;P.busy=1;drawPin();sha(pc).then(h=>raw({action:"setpin",name:nm,pin:pc},r=>{P.busy=0;if(r.ok){TOKEN=r.token;LASTH=h;applyBundle(r);P=null;hide();afterLogin();}else{P.c="";P.mode="set1";P.err=r.err==="busy"?"Такий PIN уже зайнятий. Придумайте інший.":(r.err==="net"?"Немає зв'язку.":(r.err==="notallowed"?"PIN уже встановлено. Закрийте вікно (×) і введіть свій PIN. Забули — нехай керівник напише «Скинути» в таблиці.":"Не вдалося. Зверніться до керівника."));drawPin();}}));return;}
   const w=P.who[P.k],pc=P.c;P.busy=1;drawPin();
   verify(pc,ROLES[w]||[],R[cur].seller,r=>{P.busy=0;if(r.ok){P.k++;P.c="";if(P.k>=P.who.length){const d=P.done;P=null;hide();d();return;}drawPin();}else{P.c="";P.err=r.err==="badpin"?"Невірний PIN (потрібен PIN: "+w+")":"Немає зв'язку";drawPin();}});return;}
  if(k==="⌫")E.txt=E.txt.slice(0,-1);else if(k===","){if(!E.txt.includes(","))E.txt=(E.txt||"0")+",";}else if(E.txt.length<7){if((E.txt.split(",")[1]||"").length<2)E.txt=(E.txt==="0"?"":E.txt)+k;}
