@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Відпуск і приймання</title>
+<meta name="theme-color" content="#1f4e63"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ранок/Вечір"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{--h:#1f4e63;--bg:#eef4f7;--card:#fff;--t:#0f2a3a;--mut:#4d6b7a;--line:#c5dae3;--soft:#d4e6f1;--ok:#d7eee4;--okb:#256b42;--warn:#fde7d3;--warnt:#8f3f10;--bad:#a83a2c}
+body.green{--h:#256b42;--bg:#eff6f0;--soft:#dcecdf;--line:#c3dcc9}
+body.dark{--h:#0b5c7a;--bg:#0e171d;--card:#1a2730;--t:#eef6fa;--mut:#9db6c4;--line:#31454f;--soft:#27404e;--ok:#1e4634;--warn:#55351f;--warnt:#ffcfa8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--t);font-size:16px}
+#app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--h);color:var(--ht,#fff);padding:10px 12px}
+header b{font:bold 18px 'Courier New',monospace}
+header small{display:block;opacity:.85;margin-top:2px}
+.nav{display:flex;gap:4px;margin-top:8px}
+.nav button{flex:1;border:0;border-radius:8px;padding:8px 0;background:rgba(127,127,127,.25);color:var(--ht,#fff);font-size:13px}
+.nav button.on{background:#fff;color:#0f2a3a;font-weight:bold}
+.hint{background:var(--warn);color:var(--warnt);padding:9px 12px;font-size:14px;line-height:1.35}
+main{flex:1;padding:10px 10px 20px}
+footer{position:sticky;bottom:0;background:var(--bg);padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+button{cursor:pointer;font-size:16px}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--btn,var(--h));color:var(--btnt,#fff);font-weight:bold;padding:15px;margin-top:6px}
+.btn.go{background:var(--okb)}.btn.bad{background:var(--bad)}.btn.soft{background:var(--soft);color:var(--t)}
+.btn:disabled{opacity:.4}
+input.s{width:100%;padding:13px;font-size:17px;border:2px solid var(--h);border-radius:12px;background:var(--card);color:var(--t)}
+.it{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:6px}
+.it.done{background:var(--ok)}.it.miss{background:var(--warn);border-color:var(--warnt)}
+.it .n{width:30px;text-align:center;font-weight:bold;color:var(--mut)}
+.it .m{flex:1;min-width:0}.it .m small{display:block;color:var(--mut);margin-top:3px;font-size:13px}
+.it .v{font-weight:bold;text-align:right;white-space:nowrap}
+.mini{border:0;border-radius:10px;background:var(--soft);color:var(--t);padding:10px;font-size:13px;font-weight:bold}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.total{background:var(--h);color:#fff;border-radius:16px;padding:16px;text-align:center;margin-top:8px}
+.total span{display:block;font-size:42px;font-weight:bold;margin-top:6px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px;margin-top:8px}
+th{background:var(--h);color:#fff;font:bold 12px 'Courier New',monospace;padding:7px 3px;border:1px solid var(--line)}
+td{padding:7px 3px;text-align:center;border:1px solid var(--line)}td.l{text-align:left}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.box{background:var(--card);width:100%;max-width:460px;max-height:96vh;overflow:auto;border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.box h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x{border:0;background:var(--soft);color:var(--t);border-radius:10px;padding:8px 14px}
+.disp{font-size:38px;font-weight:bold;text-align:center;padding:6px;border:2px solid var(--h);border-radius:12px;margin-top:8px}
+.net{text-align:center;font-size:20px;font-weight:bold;background:var(--ok);border-radius:10px;padding:8px;margin-top:6px}
+.tara{display:flex;gap:6px;margin-top:8px}
+.tara button{flex:1;border:2px solid var(--line);background:var(--card);color:var(--t);border-radius:10px;padding:10px 4px;font-size:13px}
+.tara button.on{border-color:var(--h);background:var(--h);color:#fff;font-weight:bold}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.keys button{border:0;border-radius:10px;background:var(--soft);color:var(--t);font-size:24px;font-weight:bold;padding:11px}
+.two{display:flex;gap:6px}.two>*{flex:1}
+.dots{text-align:center;font-size:30px;letter-spacing:12px;margin:8px}
+.bill{display:flex;align-items:center;gap:8px;margin-top:6px}
+.bill b{width:62px}.bill input,.inp{flex:1;width:100%;min-width:0;padding:11px;font-size:18px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--t)}
+.bill span{width:80px;text-align:right;font-weight:bold}
+.ret{text-align:center;background:#ffe08a;color:#1a1a1a;border:2px solid #b7791f;border-radius:12px;padding:6px 8px;min-width:112px}
+.ret small{display:block;font-size:11px;font-weight:bold}.ret b{display:block;font-size:24px;white-space:nowrap}
+.retbig{text-align:center;background:#ffe08a;color:#1a1a1a;border:3px solid #b7791f;border-radius:16px;padding:14px;margin-top:8px}
+.retbig div{font-size:16px;font-weight:bold}.retbig b{display:block;font-size:58px}
+.fine{font-size:13px;color:var(--mut);margin-top:8px;text-align:center;line-height:1.5}
+.icons{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.icons button{border:0;border-radius:50%;width:36px;height:36px;background:rgba(255,255,255,.22);font-size:18px}
+.pick{display:flex;justify-content:space-between;align-items:center;padding:8px 0}.pick input{width:70px;height:40px;border:0;background:none}
+textarea{width:100%;min-height:110px;margin-top:8px;padding:10px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--t)}
+.themes{display:flex;gap:6px;margin-top:14px;align-items:center;font-size:13px;color:var(--mut)}
+.tag{display:inline-block;background:var(--warn);color:var(--warnt);border-radius:6px;padding:2px 6px;font-size:12px;font-weight:bold}
+@media print{header,.hint,footer,.themes{display:none}}
+</style></head><body>
+<div id="app">
+<header><div class="icons"><button data-a="colors" title="Кольори">🎨</button><button data-a="help" title="Підтримка">💬</button></div><b id="title"></b><small id="sub"></small><div class="nav" id="nav"></div></header>
+<div class="hint" id="hint"></div>
+<main id="main"></main>
+<footer id="foot"></footer>
+</div>
+<div id="sheet"><div class="box" id="box"></div></div>
+<script>
+"use strict";
+let ITEMS=[],TOKEN="",DATE="",WDAY="",REC={},PENDING=[],DIRTY={},NEEDDRV=false;
+let S,R,cur=0;
+const fresh=()=>({screen:"morning",m:{},e:{},dov:{},q:"",flag:{},released:false,accepted:false,cashDone:false,cashRecv:false,printed:false,bills:{},exp:"",expWhy:"",prices:{}});
+function status(){return S.cashDone?(S.cashRecv?["Касу здано","done","report"]:["Каса в керівника","miss","cash"]):S.accepted?["Здає касу","miss","cash"]:S.released?(Object.keys(S.e).length?["Приймається","miss","evening"]:["У дорозі","","invoice"]):Object.keys(S.m).length?["Відпускається","miss","morning"]:["Чекає відпуску","",""];}
+function home(){S=HOMEST;S.screen="home";S.q="";render();window.scrollTo(0,0);}
+let ME=null;const HOMEST={screen:"home",q:""};S=HOMEST;
+function openRoute(k){show(head("Маршрут № "+R[k].no)+`<div class="card">Завантажую…</div>`);call({action:"states",quiet:1},r=>{if(r.ok){mergeStates(r.states);if(r.pinbook){PB=r.pinbook;try{localStorage.setItem("pb",JSON.stringify(PB));}catch(e){}}}hide();enterRoute(k,ME);});}
+function startSheet(){const r=R[cur];show(head("Маршрут № "+r.no)+`<div class="card">Ви увійшли: <b>${ME[0]}</b></div><div class="card">Продавець<div style="font-size:22px;font-weight:bold">${r.seller}</div></div><div class="card">Водій${ME[1]==="seller"&&!NEEDDRV?" (якщо не впишете, впише фасувальниця)":""}<input class="inp" id="driver" value="${r.driver}" placeholder="прізвище водія"><div class="fine" id="err"></div></div><button class="btn go" data-a="start">ДАЛІ</button>`);}
+function applyRoute(k){const st=R[k].st;ITEMS.forEach(i=>{i.price=(st.prices&&st.prices[i.id]!==undefined)?st.prices[i.id]:i.base;i.rec=(REC[R[k].no]||{})[i.id]||0;});}
+function enterRoute(k,user){cur=k;S=R[k].st;applyRoute(k);const r=R[k];
+ if(S.released&&user[1]==="seller"&&user[0]!==r.seller){ME=null;show(head("Вхід заборонено")+`<div class="card" style="background:var(--warn)">Маршрут № ${r.no} закріплено за іншим продавцем (${r.seller}). Якщо це помилка, зверніться до керівника або відповідальної особи.</div><button class="btn" data-a="close">ЗРОЗУМІЛО</button>`);return;}
+ if(!S.released){if(user[1]==="seller")r.seller=user[0];
+  if(!Object.keys(S.m).length||!r.driver){startSheet();return;}go("morning");return;}
+ const to=status()[2];
+ if(to==="invoice"){show(head("Маршрут № "+r.no)+`<div class="card">${r.seller} · ${r.driver}<br><b>У дорозі</b></div><button class="btn go" data-a="nav" data-s="evening" data-close="1">ПРИЙНЯТИ ТОВАР</button><button class="btn soft" data-a="nav" data-s="invoice" data-close="1">Накладна / довіз</button>`);S.screen="home";return;}
+ go(to);}
+function homeHtml(){const keep=S;let done=0,cash=0;
+ const h=R.map((r,k)=>{S=r.st;const st=status();if(S.cashDone){done++;cash+=total();}
+  const v=S.accepted?money(total()):S.released?money(issued()):"";
+  return `<div class="it ${st[1]}" data-a="route" data-k="${k}"><div class="n" style="width:66px;font-size:24px"><small style="display:block;font-size:11px">МАРШРУТ</small>${r.no}</div><div class="m"><b>${r.seller}</b><small>водій: ${r.driver.replace("Водій ","")||"—"}</small><small><b>${st[0]}</b></small></div><div class="v">${v}<br>›</div></div>`;}).join("");
+ S=keep;
+ return `<div class="card"><b>Машини на сьогодні.</b><br>Натисніть машину, яку зараз відпускаєте або приймаєте</div>${h}<div class="total">Здано кас: ${done} з ${R.length}<span>${money(cash)}</span></div>`;}
+const $=id=>document.getElementById(id);
+const fmt=(v,u)=>u==="кг"?v.toFixed(2).replace(".",","):u==="грн"?Math.round(v).toLocaleString("uk-UA"):String(Math.round(v*100)/100).replace(".",",");
+const pr=v=>String(v).replace(".",",");
+const agreedSum=()=>loaded().filter(i=>S.e[i.id]!==undefined&&!S.flag[i.id]).reduce((a,i)=>a+sum(i),0);
+const agreedN=()=>loaded().filter(i=>S.e[i.id]!==undefined&&!S.flag[i.id]).length;
+const calc=(i,left)=>{const q=Math.round((taken(i)-left)*100)/100;return i.u==="грн"?`<b>${money(q)}</b>`:`${fmt(q,i.u)} ${i.u} × ${pr(i.price)} = <b>${money(q*i.price)}</b>`;};
+const money=v=>Math.round(v).toLocaleString("uk-UA")+" грн";
+const taken=i=>(S.m[i.id]||0)+(S.dov[i.id]||0);
+const sold=i=>Math.round((taken(i)-(S.e[i.id]||0))*100)/100;
+const sum=i=>Math.round(sold(i)*i.price);
+const loaded=()=>ITEMS.filter(i=>taken(i)>0);
+const total=()=>loaded().reduce((a,i)=>a+sum(i),0);
+const issued=()=>loaded().reduce((a,i)=>a+Math.round(taken(i)*i.price),0);
+const pending=()=>loaded().filter(i=>S.e[i.id]===undefined);
+function go(s){
+ if(s==="cash"&&S.accepted&&!S.printed)s="eprint";
+ S.screen=s;S.q="";render();window.scrollTo(0,0);}
+const HINT={
+home:"Список машин на сьогодні. Натисніть маршрут, щоб відпустити або прийняти товар.",
+morning:"Паллета выехала к машине. Нажмите на товар (или наберите номер, первые буквы). Вес и количество вводите сами.",
+invoice:"Оба ввели PIN: товар отпущен. Накладную печатают, только если нужна продавцу. «+ Довіз» добавляет товар днём.",
+eprint:"Вечером накладную печатают обязательно, после двух PIN.",
+evening:"Вводите только остаток. Продавец сразу видит количество, цену и сумму и жмёт «Згоден». Итог кассы растёт внизу.",
+check:"Утром брали, а остаток не введён. Отметьте, что продано всё, или нажмите «Ввести».",
+confirm:"Всё уже согласовано по строкам. Два PIN, и список с суммой уходит руководителю.",
+cash:"Продавец готовит деньги под эту сумму и вписывает количество купюр.",
+report:"Что получит руководитель и как из этого считается рекомендация на следующий раз."};
+function row(i,mode){
+ const store=mode==="m"?S.m:S.e,v=store[i.id],has=v!==undefined,fl=mode==="e"&&S.flag[i.id];
+ const small=mode==="m"?`${i.rec>0?"рек. "+fmt(i.rec,i.u)+" "+i.u+" · ":""}${i.u==="грн"?"сума":pr(i.price)+" грн"}`:`взято ${fmt(taken(i),i.u)} ${i.u}${S.dov[i.id]?" (з довозом)":""}`;
+ const extra=mode==="e"&&has?"<small>продано "+calc(i,v)+"</small>":"";
+ const right=mode==="m"?`<div class="v">${has?fmt(v,i.u)+" "+i.u+" ✓":"＋"}</div>`:has?`<div class="ret"><small>ПОВЕРНЕННЯ${fl?" ?":" ✓"}</small><b>${fmt(v,i.u)} ${i.u}</b></div>`:`<div class="v">ввести</div>`;
+ return `<div class="it ${fl?"miss":has?"done":""}" data-a="${fl?"price":"open"}" data-i="${i.id}" data-mode="${mode}"><div class="n">${i.id}</div><div class="m"><b>${i.name}</b><small>${small}</small>${extra}${fl?"<small><b>Продавець: ціна не та. Покличте керівника.</b></small>":""}</div>${right}</div>`;}
+function listHtml(mode){
+ const q=S.q.trim().toLowerCase();
+ let a=mode==="m"?ITEMS:loaded();
+ if(q)a=a.filter(i=>/^\d+$/.test(q)?String(i.id).startsWith(q):i.name.toLowerCase().split(" ").some(w=>w.startsWith(q))||i.name.toLowerCase().startsWith(q));
+ const todo=x=>(mode==="m"?S.m:S.e)[x.id]===undefined?0:1;
+ a=[...a].sort((x,y)=>todo(x)-todo(y));
+ return a.map(i=>row(i,mode)).join("")||"<div class='card'>Не знайдено</div>";}
+const themes=`<div class="themes"><button class="mini" data-a="logout">Вийти</button></div>`;
+function render(){
+ const s=S.screen,tabs=[["morning","Ранок"],["invoice","Накладна"],["evening","Вечір"],["cash","Каса"],["report","Звіт"]];
+ const tab=s==="check"||s==="confirm"||s==="eprint"?"evening":s;
+ const r=R[cur]||{},isH=s==="home";
+ $("title").textContent=isH?"Приладна · "+DATE.slice(0,5):"Маршрут № "+r.no;
+ $("sub").textContent=isH?(ME?ME[0]:"")+" · маршрути на сьогодні":r.seller+" · "+(r.driver||"водій —")+(ME?" · вхід: "+ME[0]:"");
+ $("nav").innerHTML=isH?"":`<button data-a="home">⌂ Всі</button>`+tabs.map(t=>`<button data-a="nav" data-s="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
+ $("hint").textContent=HINT[s];
+ let h="",f="";
+ if(isH)h=homeHtml();
+ if(s==="morning"){
+  if(S.released){h=`<div class="card"><b>Товар уже відпущено.</b><br>Дивіться вкладку «Накладна».</div>`;}
+  else{const n=loaded().length;
+  h=`<input class="s" id="q" placeholder="Номер або назва (напр. сме)" value="${S.q}" autocomplete="off"><div id="list">${listHtml("m")}</div>`;
+  f=`<button class="btn go" data-a="pinM" ${n?"":"disabled"}>ВСЕ ЗАВАНТАЖЕНО · ${n} поз.</button>`;}}
+ if(s==="invoice"){
+  if(!S.released){h=`<div class="card">Накладна з'явиться після відпуску.</div>`;f=``;}
+  else{h=`<table><tr><th>№</th><th>Товар</th><th>Взято</th><th>Довіз</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td>${i.id}</td><td class="l">${i.name}</td><td>${fmt(S.m[i.id]||0,i.u)}</td><td>${S.dov[i.id]?fmt(S.dov[i.id],i.u):"—"}</td><td>${String(i.price).replace(".",",")}</td><td>${Math.round(taken(i)*i.price).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div class="total">Разом видано<span>${money(issued())}</span></div>`;
+  f=`<button class="btn soft" data-a="dov">+ Довіз</button>`;}}
+ if(s==="evening"){
+  if(S.accepted){h=`<div class="total">Каса до здачі<span>${money(total())}</span></div>`;f=`<button class="btn go" data-a="nav" data-s="cash">ДАЛІ →</button>`;}
+  else{const n=loaded().length,d=n-pending().length;
+  h=`<input class="s" id="q" placeholder="Номер або назва" value="${S.q}" autocomplete="off"><div id="list">${listHtml("e")}</div>`;
+  f=`<div class="total" style="margin:0;padding:8px">Погоджено ${agreedN()} з ${n}<span style="font-size:30px;margin:0">${money(agreedSum())}</span></div><button class="btn go" data-a="finish">ТОВАР ПРИЙНЯТО</button><button class="btn soft" data-a="dov">+ Довіз (привезли ще товар)</button>`;}}
+ if(s==="check"){const p=pending();
+  h=Object.keys(S.flag).map(k=>`<div class="it miss" data-a="price" data-i="${k}"><div class="m"><b>${ITEMS.find(i=>i.id==k).name}</b><small>Спірна ціна. Натисніть, щоб керівник перевірив.</small></div></div>`).join("")+`<div class="card"><b>Зранку бралися ще такі позиції:</b></div>${p.map(i=>`<div class="it miss"><div class="n">${i.id}</div><div class="m"><b>${i.name}</b><small>якщо продано все:<br>${calc(i,0)}</small></div><button class="mini" data-a="open" data-i="${i.id}" data-mode="e">Ввести</button><button class="mini" data-a="zero" data-i="${i.id}">☐ Згоден:<br>продано все</button></div>`).join("")}`;
+  const z=loaded().filter(i=>S.e[i.id]===0);
+  if(z.length)h+=`<div class="card">Продано все (залишок 0):</div>`+z.map(i=>`<div class="it done"><div class="n">${i.id}</div><div class="m"><b>${i.name}</b></div><button class="mini" data-a="unzero" data-i="${i.id}">☑ скасувати</button></div>`).join("");
+  f=(p.length>1?`<button class="btn soft" data-a="zeroAll">Згоден: усі ${p.length} продано, ${money(p.reduce((a,i)=>a+Math.round(taken(i)*i.price),0))}</button>`:"")+`<button class="btn go" data-a="toConfirm" ${p.length||Object.keys(S.flag).length?"disabled":""}>ДАЛІ: ПІДСУМОК</button><button class="btn soft" data-a="nav" data-s="evening">← Назад до списку</button>`;}
+ if(s==="confirm"){
+  h=`<div class="card">Кожну позицію продавець уже погодив. Перераховувати не треба.</div><table><tr><th>Товар</th><th>Взято</th><th>Зал.</th><th>Прод.</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${fmt(S.e[i.id],i.u)}</td><td>${fmt(sold(i),i.u)}</td><td>${pr(i.price)}</td><td>${sum(i).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div class="total">Каса до здачі<span>${money(total())}</span></div>`;
+  f=`<button class="btn go" data-a="pinE">ПІДТВЕРДИТИ (2 PIN)</button><button class="btn soft" data-a="nav" data-s="evening">← Виправити залишок</button>`;}
+ if(s==="eprint"){h=paper2();f=`<button class="btn go" data-a="printE">ДРУКУВАТИ → КАСА</button>`;}
+ if(s==="cash"){
+  h=`<div class="total">Підготуйте<span>${money(total())}</span></div><div class="card">${[1000,500,200,100,50,20].map(n=>`<div class="bill"><b>${n} ×</b><input inputmode="numeric" data-b="${n}" value="${S.bills[n]||""}" placeholder="0"><span id="b${n}"></span></div>`).join("")}<div class="bill"><b>Монети</b><input inputmode="numeric" data-b="1" value="${S.bills[1]||""}" placeholder="грн"><span id="b1"></span></div><div class="bill"><b>Додаткові витрати</b><button class="mini" data-a="expwin" style="flex:1">${S.exp?money(+S.exp)+" · "+esc(S.expWhy||""):"+ Додати"}</button><span></span></div></div><div id="diff"></div>`;
+  f=S.cashDone?(S.cashRecv?`<div class="total" style="margin:0;background:var(--okb)">Касу здано, гроші отримано ✓</div><button class="btn" data-a="nav" data-s="report">ДИВИТИСЬ ЗВІТ →</button>`:`<div class="total" style="margin:0;background:var(--warn)">Касу здано. Чекає підтвердження керівника</div><button class="btn go" data-a="recv">КЕРІВНИК / ВІДПОВІДАЛЬНА ОСОБА: ГРОШІ ОТРИМАНО (PIN)</button><button class="btn soft" data-a="nav" data-s="report">Звіт →</button>`):`<button class="btn go" data-a="cashOk">КАСУ ЗДАНО</button>`;}
+ if(s==="report"){
+  let today="";
+  if(S.accepted){const fact=cashFact(),d=S.cashDone?fact+(+S.exp||0)-total():null;
+   today=`<div class="card"><b>Сьогодні, маршрут ${R[cur].no}</b><div class="kv"><span>Видано</span><b>${money(issued())}</b></div><div class="kv"><span>Продано</span><b>${money(total())}</b></div><div class="kv"><span>Гроші отримав керівник</span><b>${S.cashRecv?"так":(S.cashDone?"ще ні":"—")}</b></div><div class="kv"><span>Каса факт</span><b>${S.cashDone?money(fact):"ще не здано"}</b></div>${(+S.exp)?`<div class="kv"><span>Додаткові витрати</span><b>${money(+S.exp)} · ${esc(S.expWhy||"")}</b></div>`:""}<div class="kv"><span>Недостача / надлишок</span><b>${d===null?"—":(d>0?"+":"")+d+" грн"}</b></div><div class="kv"><span>Продано в нуль</span><b>${loaded().filter(i=>S.e[i.id]===0).length} поз.</b></div></div>`;}
+  let got="";
+  if(S.released&&!S.accepted)got=`<div class="card"><b>Керівнику прийшло після ранкових PIN</b></div><table><tr><th>Товар</th><th>Видано</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${Math.round(taken(i)*i.price).toLocaleString("uk-UA")}</td></tr>`).join("")}<tr><td class="l" colspan="2"><b>Разом видано</b></td><td><b>${issued().toLocaleString("uk-UA")}</b></td></tr></table>`;
+  if(S.accepted)got=`<div class="card"><b>Керівнику прийшло після вечірніх PIN</b></div><table><tr><th>Товар</th><th>Видано</th><th>Повер.</th><th>Прод.</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${fmt(S.e[i.id],i.u)}</td><td>${fmt(sold(i),i.u)}</td><td>${sum(i).toLocaleString("uk-UA")}</td></tr>`).join("")}<tr><td class="l" colspan="4"><b>Каса маршруту ${R[cur].no} · ${R[cur].seller}</b></td><td><b>${total().toLocaleString("uk-UA")}</b></td></tr></table>`;
+  const rc=ITEMS.filter(i=>i.rec>0);
+  h=got+today+(rc.length?`<div class="card"><b>Рекомендації на сьогодні (за останні такі самі дні)</b></div><table><tr><th>Товар</th><th>Рек.</th><th>Взято</th></tr>${rc.map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(i.rec,i.u)}</td><td>${taken(i)?fmt(taken(i),i.u):"—"}</td></tr>`).join("")}</table>`:`<div class="card">Рекомендацій поки немає: потрібні дані за кілька однакових днів тижня.</div>`);}
+ $("main").innerHTML=h+themes;$("foot").innerHTML=f;
+ if(s==="cash")calcCash();
+ persist();}
+function cashFact(){return Object.entries(S.bills).reduce((a,[n,c])=>a+n*(+c||0),0);}
+function calcCash(){
+ [1000,500,200,100,50,20,1].forEach(n=>{const v=n*(+S.bills[n]||0);$("b"+n).textContent=v?v.toLocaleString("uk-UA"):"";});
+ const d=cashFact()+(+S.exp||0)-total();
+ $("diff").innerHTML=`<div class="card" style="text-align:center;font-size:19px;font-weight:bold;background:var(${d===0?"--ok":"--warn"})">Пораховано ${money(cashFact())}<br>${d===0?"Сходиться ✓":d<0?"Недостача "+money(-d):"Надлишок "+money(d)}${(d!==0&&Math.abs(d)<=20)?'<div class="fine" style="font-weight:normal">Дрібна різниця. Причину вказувати не треба.</div>':""}</div>`;}
+function paper(){const r=R[cur];return `<div id="paper" style="background:#fff;color:#000;border:1px solid #999;padding:10px;margin-top:8px;font-size:12px"><div style="text-align:center;font-weight:bold;font-size:15px">НАКЛАДНА · Приладна</div><div>${DATE} · Маршрут № ${r.no}</div><div>Продавець: ${r.seller} · Водій: ${r.driver}</div><table style="background:#fff;color:#000"><tr><th>№</th><th>Товар</th><th>Взято</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td>${i.id}</td><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${pr(i.price)}</td><td>${Math.round(taken(i)*i.price).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div style="text-align:right;font-weight:bold;margin-top:6px">Разом: ${money(issued())}</div><div style="margin-top:14px">Відпустив ______________</div><div style="margin-top:12px">Прийняв ______________</div></div>`;}
+function paper2(){const r=R[cur];return `<div style="background:#fff;color:#000;border:1px solid #999;padding:8px;font-size:12px"><div style="text-align:center;font-weight:bold;font-size:15px">НАКЛАДНА · Приладна · вечір</div><div>${DATE} · Маршрут № ${r.no}</div><div>Продавець: ${r.seller} · Водій: ${r.driver}</div><table style="background:#fff;color:#000"><tr><th>Товар</th><th>Взято</th><th>Зал.</th><th>Прод.</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${fmt(S.e[i.id],i.u)}</td><td>${fmt(sold(i),i.u)}</td><td>${pr(i.price)}</td><td>${sum(i).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div style="text-align:right;font-weight:bold;margin-top:6px">Каса: ${money(total())}</div><div style="margin-top:14px">Здав ______________</div><div style="margin-top:12px">Прийняв ______________</div></div>`;}
+/* ---------- нижнє вікно ---------- */
+let E=null;
+const show=h=>{$("box").innerHTML=h;$("sheet").classList.add("on");};
+const hide=()=>{$("sheet").classList.remove("on");E=null;};
+const head=t=>`<h3><span>${t}</span><button class="x" data-a="close">✕</button></h3>`;
+const pinKeys=()=>keys(false).replace('<button data-a="key" data-k="00">00</button>','<span></span>');
+const keys=dec=>`<div class="keys">${["1","2","3","4","5","6","7","8","9",dec?",":"00","0","⌫"].map(k=>`<button data-a="key" data-k="${k}">${k}</button>`).join("")}</div>`;
+function openItem(id,mode,base=null){const i=ITEMS.find(x=>x.id===id);E={i,mode,txt:"",parts:[],tare:0,base};drawEntry();}
+const num=()=>parseFloat((E.txt||"").replace(",","."));
+function netNow(){const v=num();if(isNaN(v))return null;return E.i.u==="кг"?Math.round((v-E.tare)*100)/100:v;}
+function drawEntry(){
+ const {i,mode,parts}=E,n=netNow(),partSum=parts.reduce((a,b)=>a+b,0),all=Math.round((partSum+(n>0||n===0?n:0))*100)/100;
+ const can=(n!==null&&n>=0)||(n===null&&parts.length>0),bad=n!==null&&n<0;
+ let h=head(`${i.id} · ${i.name}`)+`<div style="color:var(--mut);margin-top:4px">${mode==="m"?"Відпуск"+(i.rec>0?" · рек. "+fmt(i.rec,i.u):""):mode==="d"?"Довіз":"Залишок · взято "+fmt(taken(i),i.u)} ${i.u}</div>`;
+ if(i.u==="кг")h+=`<div class="tara"><button data-a="tare" data-v="0" class="${E.tare===0?"on":""}">БЕЗ ТАРИ<br>0 кг</button>${(i.tare>0?[["Тара",i.tare]]:[]).map(t=>`<button data-a="tare" data-v="${t[1]}" class="${E.tare===t[1]?"on":""}">${t[0]}<br>−${fmt(t[1],"кг")} кг</button>`).join("")}</div>`;
+ if(E.base!==null)h+=`<div class="net">Додаємо ще. Вже записано: ${fmt(E.base,i.u)} ${i.u}</div>`;
+ h+=`<div class="disp">${E.txt||"0"} <small style="font-size:18px">${i.u==="кг"?"кг на вагах":i.u}</small></div>`;
+ if(i.u==="кг")h+=`<div class="net" ${bad?'style="background:var(--warn)"':""}>${bad?"Вага менша за тару":"Чиста вага: "+(n===null?"—":fmt(n,"кг")+" кг")}</div>`;
+ if(parts.length)h+=`<div class="net">${parts.map(p=>fmt(p,i.u)).join(" + ")} · разом ${fmt(all,i.u)} ${i.u}</div>`;
+ h+=keys(i.u!=="грн")+`<button class="btn soft" data-a="more" ${n>0?"":"disabled"}>+ ${i.u==="кг"?"Ще зважування":i.u==="грн"?"Додати коробку":"Ще ящик"}</button><button class="btn" data-a="save" ${can&&!bad?"":"disabled"}>ЗАПИСАТИ${can&&!bad?" · "+fmt(all,i.u)+" "+i.u:""}</button>`;
+ if(mode==="e"&&E.base===null)h+=`<button class="btn soft" data-a="zeroOne">Залишку немає (продано все)</button>`;
+ show(h);}
+function save(){
+ const n=netNow(),add=Math.round((E.parts.reduce((a,b)=>a+b,0)+(n||0))*100)/100,i=E.i,mode=E.mode,base=E.base,v=Math.round(((base||0)+add)*100)/100;
+ const was=base===null?"":`<div class="fine">було ${fmt(base,i.u)} + додали ${fmt(add,i.u)} = <b>${fmt(v,i.u)} ${i.u}</b></div>`;
+ const back=base===null?`data-a="open" data-i="${i.id}" data-mode="${mode}"`:`data-a="addmore" data-i="${i.id}" data-mode="${mode}"`;
+ if(mode==="e"&&v>taken(i)){show(head("Перевірте залишок")+`<div class="card" style="background:var(--warn)">Залишок ${fmt(v,i.u)} більший, ніж взято ${fmt(taken(i),i.u)} ${i.u}. Так не може бути.</div><button class="btn" ${back}>Ввести ще раз</button>`);return;}
+ if(mode==="m"){E.val=v;show(head("Продавець, перевірте")+`<div class="card" style="text-align:center"><b style="font-size:20px">${i.name}</b><div style="font-size:46px;font-weight:bold;margin-top:8px">${fmt(v,i.u)} ${i.u}</div></div>${was}<button class="btn go" data-a="yes">ВІРНО</button><button class="btn bad" ${back}>НЕ ТАК — переважити</button>`);return;}
+ if(mode==="e"){E.val=v;show(head("Продавець, перевірте")+`<div class="card" style="text-align:center"><b style="font-size:20px">${i.name}</b></div><div class="retbig"><div>ПОВЕРНЕННЯ</div><b>${fmt(v,i.u)} ${i.u}</b></div>${was}<div class="fine">взято ${fmt(taken(i),i.u)} · продано ${fmt(Math.round((taken(i)-v)*100)/100,i.u)} ${i.u}<br>${i.u==="грн"?"":"ціна "+pr(i.price)+" грн · "}до каси <b>${money((taken(i)-v)*i.price)}</b></div><button class="btn go" data-a="agree">ЗГОДЕН</button><div class="two"><button class="btn bad" ${back}>ПОВЕРНЕННЯ НЕ ТАК</button><button class="btn soft" data-a="noprice">ЦІНА НЕ ТА</button></div>`);return;}
+ if(mode==="d"){E.val=v;show(head("Довіз: продавець, підтвердіть")+`<div class="card" style="text-align:center"><b style="font-size:20px">${i.name}</b><div style="font-size:46px;font-weight:bold;margin-top:8px">+${fmt(v,i.u)} ${i.u}</div></div><div class="fine">Довіз відправила фасувальниця. Прийміть, коли товар у вас.</div><button class="btn go" data-a="dovok">ПРИЙНЯВ (PIN продавця)</button><button class="btn bad" data-a="close">СКАСУВАТИ</button>`);return;}
+ hide();S.q="";render();}
+/* ---------- кольори ---------- */
+let LOOK={t:"",c:{}};
+try{LOOK=JSON.parse(localStorage.getItem("look"))||LOOK;}catch(e){}
+const ink=h=>{const n=parseInt(h.slice(1),16);return ((n>>16&255)*299+(n>>8&255)*587+(n&255)*114)/1000>150?"#0f2a3a":"#ffffff";};
+function applyLook(){const b=document.body,c=LOOK.c;b.className=LOOK.t;b.removeAttribute("style");
+ if(c.h){b.style.setProperty("--h",c.h);b.style.setProperty("--ht",ink(c.h));}
+ if(c.btn){b.style.setProperty("--btn",c.btn);b.style.setProperty("--btnt",ink(c.btn));}
+ if(c.bg){b.style.setProperty("--bg",c.bg);b.style.setProperty("--t",ink(c.bg)==="#ffffff"?"#eef6fa":"#0f2a3a");if(ink(c.bg)==="#ffffff"){b.style.setProperty("--card","#1a2730");b.style.setProperty("--mut","#9db6c4");b.style.setProperty("--ok","#1e4634");b.style.setProperty("--warn","#55351f");b.style.setProperty("--warnt","#ffcfa8");b.style.setProperty("--soft","#27404e");b.style.setProperty("--line","#31454f");}else{b.style.setProperty("--card","#ffffff");b.style.setProperty("--mut","#4d6b7a");b.style.setProperty("--ok","#d7eee4");b.style.setProperty("--warn","#fde7d3");b.style.setProperty("--warnt","#8f3f10");b.style.setProperty("--soft","#d4e6f1");b.style.setProperty("--line","#c5dae3");}}
+ try{localStorage.setItem("look",JSON.stringify(LOOK));}catch(e){}}
+function drawColors(){const cs=getComputedStyle(document.body),val=(k,v)=>LOOK.c[k]||cs.getPropertyValue(v).trim()||cs.getPropertyValue("--h").trim();
+ show(head("Мої кольори")+`<div class="two"><button class="btn soft" data-a="theme" data-t="">Блакитний</button><button class="btn soft" data-a="theme" data-t="green">Зелений</button><button class="btn soft" data-a="theme" data-t="dark">Темний</button></div><div class="card">${[["h","Шапка","--h"],["btn","Кнопки","--btn"],["bg","Фон","--bg"]].map(x=>`<div class="pick"><b>${x[1]}</b><input type="color" data-c="${x[0]}" value="${val(x[0],x[2])}"></div>`).join("")}</div><div class="fine">Вибір запам'ятовується на цьому телефоні.</div>`);}
+/* ---------- підтримка ---------- */
+let HT="Проблема";const MSG=[];
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function drawHelp(t){show(head("Служба підтримки")+`<div class="tara">${["Проблема","Побажання"].map(v=>`<button data-a="htype" data-v="${v}" class="${HT===v?"on":""}">${v}</button>`).join("")}</div><textarea id="msg" placeholder="Напишіть тут, що не так або що хочеться">${esc(t)}</textarea><button class="btn go" data-a="send">НАДІСЛАТИ</button>`);}
+function sendHelp(){const t=$("msg").value.trim();if(!t)return;const r=R[cur],isH=!S||S.screen==="home";
+ show(head("Надсилаю…")+`<div class="card">Зачекайте</div>`);
+ call({action:"help",type:HT,text:t,route:isH?0:r.no},x=>{show(head(x.ok?"Надіслано ✓":"Не вдалося надіслати")+`<div class="card">${x.ok?"Керівник побачить звернення на листі «Звернення».":"Немає зв'язку. Спробуйте ще раз."}</div>`);});}
+/* ---------- зв'язок із сервером ---------- */
+let APP="",LASTH="";
+function initApp(){try{const q=new URL(location.href).searchParams.get("s");if(q)localStorage.setItem("appurl",q);APP=q||localStorage.getItem("appurl")||"";}catch(e){}
+ try{const m={name:"Відпуск і приймання",short_name:"Ранок/Вечір",start_url:location.href.split("#")[0],scope:location.href.replace(/[?#].*$/,""),display:"standalone",background_color:"#1f4e63",theme_color:"#1f4e63",icons:[{src:new URL("icon-192.png",location.href).href,sizes:"192x192",type:"image/png"},{src:new URL("icon-512.png",location.href).href,sizes:"512x512",type:"image/png"}]};
+  const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"}));document.head.appendChild(l);}catch(e){}
+ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});}
+async function sha(pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("szf|"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function raw(o,cb){if(!APP){cb({ok:false,err:"noapp"});return;}
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
+ fetch(APP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:ac.signal}).then(r=>r.json()).then(r=>{clearTimeout(tm);cb(r);}).catch(()=>{clearTimeout(tm);cb({ok:false,err:"net"});});}
+function relogin(cb){if(!LASTH){cb(false);return;}raw({action:"loginh",h:LASTH},r=>{if(r.ok){TOKEN=r.token;PB=r.pinbook||PB;cb(true);}else cb(false);});}
+function call(o,cb){if(o.token===undefined)o.token=TOKEN;
+ const go1=()=>raw(o,r=>{if(r.err==="session"){if(o._retry){cb(r);return;}o._retry=1;relogin(ok=>{if(ok){o.token=TOKEN;go1();}else{TOKEN="";if(r&&!o.quiet)drawLogin("Сеанс закінчився. Введіть PIN знову.");cb({ok:false,err:"net"});}});return;}cb(r);});
+ if(o.token===""&&!LASTH&&o.action!=="init"&&o.action!=="login"&&o.action!=="setpin"&&o.action!=="loginh"){cb({ok:false,err:"net"});return;}
+ if(o.token===""&&LASTH&&o.action!=="init"&&o.action!=="login"&&o.action!=="setpin"&&o.action!=="loginh"){relogin(ok=>{if(ok){o.token=TOKEN;go1();}else cb({ok:false,err:"net"});});return;}
+ go1();}
+const ROLEKEY={"Продавець":"seller","Фасувальниця":"packer","Керівник":"head","Відповідальна особа":"head"};
+let PB=[];try{PB=JSON.parse(localStorage.getItem("pb")||"[]");}catch(e){}
+function applyBundle(r){PB=r.pinbook||PB;try{localStorage.setItem("pb",JSON.stringify(PB));localStorage.setItem("bundle|"+r.user.name,JSON.stringify({date:r.date,wd:r.wd,items:r.items,routes:r.routes,rec:r.rec,user:r.user,states:r.states,at:Date.now()}));}catch(e){}
+ DATE=r.date;WDAY=r.wd;REC=r.rec||{};
+ ITEMS=r.items.map(i=>({id:i.id,name:i.name,u:i.u,base:i.price,price:i.price,tare:i.tare||0,rec:0}));
+ R=r.routes.map(no=>({no,seller:"",driver:"",st:fresh()}));mergeStates(r.states);
+ ME=[r.user.name,ROLEKEY[r.user.role]||"head",r.user.route];}
+function mergeStates(states){R.forEach(x=>{const o=states[x.no];if(!o||DIRTY[x.no])return;x.seller=o.seller||x.seller;x.driver=o.driver||"";x.st=Object.assign(fresh(),o.st);if(S&&cur!==undefined&&R[cur]===x)S=x.st;});}
+function afterLogin(){
+ if(ME[1]==="seller"){const k=R.findIndex(x=>x.no===ME[2]);if(k<0){S=HOMEST;show(head("Маршрут не призначено")+`<div class="card">Для вас у листі «Користувачі» не вказано маршрут. Зверніться до керівника.</div><button class="btn" data-a="logout">ВИЙТИ</button>`);return;}
+  S=HOMEST;enterRoute(k,ME);return;}
+ home();}
+function logout(){TOKEN="";ME=null;R=[];S=HOMEST;hide();start();}
+/* ---------- збереження стану ---------- */
+let SAVET=null,BANNER="";
+function payload(){const r=R[cur];return {action:"save",route:r.no,st:JSON.parse(JSON.stringify(S,(k,v)=>k==="q"?undefined:v)),seller:r.seller,driver:r.driver,prices:S.prices||{},sum:total()};}
+function persist(){if(!TOKEN||!R||!R[cur]||!S||S.screen==="home"||S===HOMEST)return;
+ const p=payload();DIRTY[p.route]=p;try{localStorage.setItem("pend",JSON.stringify(DIRTY));}catch(e){}
+ clearTimeout(SAVET);SAVET=setTimeout(flush,500);}
+function flush(){Object.keys(DIRTY).forEach(no=>{const p=DIRTY[no];if(!p||p.busy)return;p.busy=1;
+ call(Object.assign({},p,{busy:undefined}),r=>{p.busy=0;if(r.ok){if(DIRTY[no]===p){delete DIRTY[no];try{localStorage.setItem("pend",JSON.stringify(DIRTY));}catch(e){}}banner(r.warn&&r.warn.length?"Увага: "+r.warn.join("; "):"");}else banner("Немає зв'язку. Дані збережені на телефоні, відправлю самі.");});});}
+function banner(t){BANNER=t;const h=$("hint");if(t){h.textContent=t;h.style.background="var(--warn)";}else{h.style.background="";if(R&&R[cur]&&S)h.textContent=HINT[S.screen]||"";}}
+setInterval(()=>{if(TOKEN&&Object.keys(DIRTY).length)flush();},15000);
+setInterval(()=>{if(TOKEN&&S===HOMEST&&!$("sheet").classList.contains("on")&&!Object.keys(DIRTY).length)call({action:"states",quiet:1},r=>{if(r.ok&&S===HOMEST){mergeStates(r.states);if(r.pinbook){PB=r.pinbook;try{localStorage.setItem("pb",JSON.stringify(PB));}catch(e){}}render();}});},20000);
+window.addEventListener("pagehide",()=>{if(TOKEN)flush();});
+/* ---------- вхід і PIN ---------- */
+let P=null;
+const ROLES={"продавця":["Продавець"],"фасувальниці":["Фасувальниця"],"керівника":["Керівник","Відповідальна особа"],"керівника або відповідальної особи":["Керівник","Відповідальна особа"]};
+function pin(who,done){P={who,done,k:0,c:""};drawPin();}
+function drawLogin(msg){P={mode:"login",c:""};if(msg)P.err=msg;drawPin();}
+const dots=()=>`<div class="dots">${"●".repeat(P.c.length)+"○".repeat(4-P.c.length)}</div>`;
+function drawPin(){
+ const err=P.err?`<div class="fine" style="color:var(--bad);font-weight:bold">${P.err}</div>`:"";
+ if(P.busy){$("box").innerHTML=head("Перевіряю…").replace(/<button class="x"[^>]*>.*?<\/button>/,"")+`<div class="card" style="text-align:center">Зачекайте</div>`;$("sheet").classList.add("on");return;}
+ if(P.mode==="login"){show(`<h3><span>Вхід</span></h3>`+dots()+err+`<div class="fine">Введіть свій PIN</div>`+pinKeys()+`<button class="btn soft" data-a="firstpin">Вперше входжу / PIN скинули</button>`);return;}
+ if(P.mode==="pick"){show(`<h3><span>Хто ви?</span><button class="x" data-a="tologin">✕</button></h3>`+(PENDING.length?PENDING.map(u=>`<button class="btn soft" data-a="pickname" data-n="${esc(u.name)}">${esc(u.name)}<br><small>${u.role}</small></button>`).join(""):`<div class="card">Немає тих, кому треба придумати PIN. Якщо забули PIN, попросіть керівника поставити в листі «Користувачі» статус «Скинути».</div>`));return;}
+ if(P.mode==="set1"||P.mode==="set2"){show(`<h3><span>${esc(P.name)}</span><button class="x" data-a="tologin">✕</button></h3><div class="card" style="text-align:center"><b>${P.mode==="set1"?"Придумайте PIN з 4 цифр":"Повторіть PIN"}</b></div>`+dots()+err+pinKeys());return;}
+ const w=P.who[P.k];
+ show(head("PIN: "+w)+(S&&S.screen==="confirm"?`<div class="total">Каса до здачі<span>${money(total())}</span></div>`:"")+dots()+err+pinKeys());}
+function key(k){
+ if(P){if(P.busy)return;
+  if(k==="⌫")P.c=P.c.slice(0,-1);else P.c=(P.c+k).slice(0,4);P.err="";
+  if(P.c.length<4){drawPin();return;}
+  if(P.mode==="login"){const pc=P.c;P.busy=1;drawPin();sha(pc).then(h=>{raw({action:"login",pin:pc},r=>{P.busy=0;
+   if(r.ok){TOKEN=r.token;LASTH=h;applyBundle(r);P=null;hide();afterLogin();return;}
+   if(r.err==="badpin"){P.c="";P.err="Невірний PIN";drawPin();return;}
+   const hit=PB.find(x=>x.h===h),cb=hit&&localStorage.getItem("bundle|"+hit.n);
+   if(hit&&cb){const b=JSON.parse(cb);b.ok=true;b.pinbook=PB;TOKEN="";LASTH=h;applyBundle(b);banner("Немає зв'язку. Працюю без інтернету, дані відправлю пізніше.");P=null;hide();afterLogin();return;}
+   P.c="";P.err="Немає зв'язку. Перший вхід на цьому телефоні потребує інтернету.";drawPin();});});return;}
+  if(P.mode==="set1"){P.first=P.c;P.c="";P.mode="set2";drawPin();return;}
+  if(P.mode==="set2"){if(P.c!==P.first){P.c="";P.mode="set1";P.err="PIN не збіглися. Введіть ще раз.";drawPin();return;}
+   const pc=P.c,nm=P.name;P.busy=1;drawPin();sha(pc).then(h=>raw({action:"setpin",name:nm,pin:pc},r=>{P.busy=0;if(r.ok){TOKEN=r.token;LASTH=h;applyBundle(r);P=null;hide();afterLogin();}else{P.c="";P.mode="set1";P.err=r.err==="busy"?"Такий PIN уже зайнятий. Придумайте інший.":(r.err==="net"?"Немає зв'язку.":"Не вдалося. Зверніться до керівника.");drawPin();}}));return;}
+  const w=P.who[P.k],pc=P.c;P.busy=1;drawPin();
+  verify(pc,ROLES[w]||[],R[cur].no,r=>{P.busy=0;if(r.ok){P.k++;P.c="";if(P.k>=P.who.length){const d=P.done;P=null;hide();d();return;}drawPin();}else{P.c="";P.err=r.err==="badpin"?"Невірний PIN (потрібен PIN: "+w+")":"Немає зв'язку";drawPin();}});return;}
+ if(k==="⌫")E.txt=E.txt.slice(0,-1);else if(k===","){if(!E.txt.includes(","))E.txt=(E.txt||"0")+",";}else if(E.txt.length<7){if((E.txt.split(",")[1]||"").length<2)E.txt=(E.txt==="0"?"":E.txt)+k;}
+ drawEntry();}
+function verify(pc,roles,route,cb){sha(pc).then(h=>{const hit=PB.find(x=>x.h===h&&roles.includes(x.role)&&(x.role!=="Продавець"||x.rt===route));
+ if(hit){cb({ok:true,name:hit.n});return;}
+ call({action:"check",pin:pc,roles,route,quiet:1},r=>cb(r.ok?r:{ok:false,err:r.err==="net"?"net":"badpin"}));});}
+function start(){S=HOMEST;try{DIRTY=JSON.parse(localStorage.getItem("pend")||"{}");}catch(e){DIRTY={};}
+ initApp();
+ if(!APP){drawLogin("Відкрийте додаток за посиланням з таблиці (меню Ранок/Вечір → Посилання для телефонів)");return;}
+ raw({action:"init"},r=>{if(r.ok){DATE=r.date;PENDING=r.pending||[];}drawLogin(r.ok?"":"Немає зв'язку. Якщо ви вже входили на цьому телефоні, введіть PIN.");});}
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const d=b.dataset,id=+d.i;
+ switch(d.a){
+  case"nav":if(d.close)hide();go(d.s);break;
+  case"home":home();break;
+  case"route":openRoute(+d.k);break;
+  case"start":{const v=$("driver").value.trim();if(!v&&(NEEDDRV||(ME&&ME[1]!=="seller"))){$("err").textContent="Впишіть водія";break;}NEEDDRV=false;R[cur].driver=v;hide();go("morning");break;}
+  case"open":{const st=d.mode==="m"?S.m:d.mode==="e"?S.e:null;
+   if(b.classList.contains("it")&&st&&st[id]!==undefined){const i=ITEMS.find(x=>x.id===id);show(head(`${i.id} · ${i.name}`)+`<div class="retbig"><div>${d.mode==="e"?"ПРИЙНЯТО ПОВЕРНЕННЯ":"ЗАПИСАНО"}</div><b>${fmt(st[id],i.u)} ${i.u}</b></div><button class="btn go" data-a="addmore" data-i="${id}" data-mode="${d.mode}">+ ДОДАТИ ЩЕ</button><button class="btn soft" data-a="reenter" data-i="${id}" data-mode="${d.mode}">Ввести заново</button>`);}
+   else openItem(id,d.mode);break;}
+  case"addmore":openItem(id,d.mode,(d.mode==="m"?S.m:S.e)[id]??0);break;
+  case"reenter":openItem(id,d.mode);break;
+  case"close":P=null;hide();break;
+  case"firstpin":P={mode:"pick",c:""};drawPin();break;
+  case"tologin":drawLogin();break;
+  case"pickname":P={mode:"set1",c:"",name:d.n};drawPin();break;
+  case"key":key(d.k);break;
+  case"tare":E.tare=+d.v;drawEntry();break;
+  case"more":E.parts.push(netNow());E.txt="";drawEntry();break;
+  case"save":save();break;
+  case"yes":S.m[E.i.id]=E.val;hide();S.q="";render();break;
+  case"zeroOne":E.parts=[];E.txt="0";E.tare=0;save();break;
+  case"agree":S.e[E.i.id]=E.val;delete S.flag[E.i.id];hide();S.q="";render();break;
+  case"noprice":S.e[E.i.id]=E.val;S.flag[E.i.id]=1;hide();S.q="";render();break;
+  case"price":{const i=ITEMS.find(x=>x.id===id);show(head("Керівник: перевірте ціну")+`<div class="card"><b>${i.name}</b><br>Правильна ціна з листа корекції, грн:</div><input class="inp" id="newp" inputmode="decimal" value="${pr(i.price)}"><button class="btn" data-a="setprice" data-i="${id}">ПІДТВЕРДИТИ ЦІНУ (PIN керівника)</button>`);break;}
+  case"setprice":{const v=parseFloat($("newp").value.replace(",","."));if(!(v>0))break;pin(["керівника"],()=>{ITEMS.find(x=>x.id===id).price=v;S.prices=S.prices||{};S.prices[id]=v;delete S.flag[id];render();});break;}
+  case"zero":S.e[id]=0;render();break;
+  case"unzero":delete S.e[id];render();break;
+  case"zeroAll":pending().forEach(i=>S.e[i.id]=0);render();break;
+  case"finish":S.screen="check";if(!pending().length&&!loaded().some(i=>S.e[i.id]===0))S.screen="confirm";render();window.scrollTo(0,0);break;
+  case"toConfirm":go("confirm");break;
+  case"pinM":if(!R[cur].driver){NEEDDRV=true;startSheet();break;}pin(["продавця","фасувальниці"],()=>{S.released=true;go("invoice");});break;
+  case"pinE":pin(["продавця","фасувальниці"],()=>{S.accepted=true;go("eprint");});break;
+  case"recv":pin(["керівника або відповідальної особи"],()=>{S.cashRecv=true;render();});break;
+  case"dovok":{const i=E.i,v=E.val;pin(["продавця"],()=>{S.dov[i.id]=(S.dov[i.id]||0)+v;S.q="";render();});break;}
+  case"cashOk":if(cashFact()>0){S.cashDone=true;render();}break;
+  case"printE":S.printed=true;go("cash");break;
+  case"dov":show(head("Довіз: який товар?")+ITEMS.map(i=>`<div class="it" data-a="open" data-i="${i.id}" data-mode="d"><div class="n">${i.id}</div><div class="m"><b>${i.name}</b></div></div>`).join(""));break;
+  case"print":show(head("Друк накладної")+paper()+`<div class="card">Натисніть «Друкувати» у меню браузера.</div>`);break;
+  case"expwin":show(head("Додаткові витрати на маршруті")+`<div class="card">Сума, грн</div><input class="inp" id="expA" inputmode="numeric" value="${S.exp||""}" placeholder="наприклад 200"><div class="card">На що витрачено</div><input class="inp" id="expR" value="${esc(S.expWhy||"")}" placeholder="наприклад: поліції, зламаний калькулятор"><button class="btn go" data-a="expsave">ЗБЕРЕГТИ</button><button class="btn soft" data-a="expclear">Прибрати витрати</button>`);break;
+  case"expsave":{const a=$("expA").value.replace(/\D/g,""),w=$("expR").value.trim();if(!a)break;if(!w){$("expR").style.outline="3px solid #c0392b";$("expR").placeholder="Вкажіть, на що витрачено";break;}S.exp=a;S.expWhy=w;hide();render();break;}
+  case"expclear":S.exp="";S.expWhy="";hide();render();break;
+  case"colors":drawColors();break;
+  case"theme":LOOK={t:d.t,c:{}};applyLook();drawColors();break;
+  case"help":HT="Проблема";drawHelp("");break;
+  case"htype":{const t=$("msg").value;HT=d.v;drawHelp(t);break;}
+  case"send":sendHelp();break;
+  case"logout":logout();break;
+ }});
+document.addEventListener("input",ev=>{const t=ev.target;
+ if(t.dataset.c){LOOK.c[t.dataset.c]=t.value;applyLook();}
+ if(t.id==="q"){S.q=t.value;$("list").innerHTML=listHtml(S.screen==="morning"?"m":"e");}
+ if(t.dataset.b){S.bills[t.dataset.b]=t.value.replace(/\D/g,"");t.value=S.bills[t.dataset.b];calcCash();}
+ if(t.id==="exp"){S.exp=t.value.replace(/\D/g,"");t.value=S.exp;calcCash();}});
+applyLook();start();
+</script></body></html>
