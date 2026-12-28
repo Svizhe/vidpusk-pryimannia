@@ -89,7 +89,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;padding:10px;font-size:16px;
 let ITEMS=[],TOKEN="",DATE="",WDAY="",REC={},PENDING=[],DIRTY={},NEEDDRV=false;
 let S,R,cur=0;
 const fresh=()=>({screen:"morning",m:{},e:{},dov:{},q:"",flag:{},released:false,accepted:false,cashDone:false,cashRecv:false,printed:false,bills:{},exp:"",expWhy:"",prices:{},by:{},ok:{m:{},e:{}},no:{m:{},e:{}},au:{m:{},e:{}},impm:{}});
-const CV=2;
+const CV=3;
 function status(){return S.cashDone?(S.cashRecv?["Касу здано","done","report"]:["Каса в керівника","miss","cash"]):S.accepted?["Здає касу","miss","cash"]:S.released?(Object.keys(S.e).length?["Приймається","miss","evening"]:["У дорозі","","invoice"]):Object.keys(S.m).length?["Відпускається","miss","morning"]:["Чекає відпуску","",""];}
 function home(){S=HOMEST;S.screen="home";S.q="";render();window.scrollTo(0,0);}
 let ME=null;const HOMEST={screen:"home",q:""};S=HOMEST;
@@ -111,7 +111,7 @@ function homeHtml(){const keep=S;let done=0,cash=0;
  S=keep;
  const note=SHOWALL?"Показано всі маршрути.":(td.length?"Показано маршрути, які виїжджають сьогодні.":"На сьогодні за графіком маршрутів немає, показано всі.");
  const tog=all.length>use.length||SHOWALL?`<button class="btn" data-a="allroutes">${SHOWALL?"Тільки маршрути на сьогодні":"Показати всі маршрути (підміна)"}</button>`:"";
- return `<div class="card"><b>Машини на сьогодні.</b><br>${note} Натисніть маршрут, який зараз відпускаєте або приймаєте.</div>${h}${isS?"":`<div class="total">Здано кас: ${done} з ${use.length}<span>${money(cash)}</span></div>`}${tog}`;}
+ return `<div class="card"><b>Машини на сьогодні.</b><br>${note} Натисніть маршрут, який зараз відпускаєте або приймаєте.</div>${h}${isS?"":`<div class="total">Здано кас: ${done} з ${use.length}<span>${money(cash)}</span></div>`}${tog}<div class="fine" style="text-align:center;margin-top:10px;opacity:.7">Версія додатка: 9</div>`;}
 const $=id=>document.getElementById(id);
 const fmt=(v,u)=>u==="кг"?v.toFixed(2).replace(".",","):u==="грн"?Math.round(v).toLocaleString("uk-UA"):String(Math.round(v*100)/100).replace(".",",");
 const pr=v=>String(v).replace(".",",");
@@ -197,7 +197,7 @@ function render(){
  const tab=s==="check"||s==="confirm"||s==="eprint"?"evening":s;
  const r=R[cur]||{},isH=s==="home";
  $("title").textContent=isH?"Приладна · "+DATE.slice(0,5):"Маршрут № "+r.no;
- $("sub").textContent=isH?(ME?ME[0]:"")+" · маршрути на сьогодні":r.seller+" · "+(r.driver||"водій —")+(ME?" · вхід: "+ME[0]:"");
+ $("sub").textContent=isH?(ME?ME[0]:"")+" · маршрути на сьогодні":r.seller+" · "+(r.driver||"водій —")+(ME?" · вхід: "+ME[0]:"")+" · v9";
  $("nav").innerHTML=isH?"":`<button data-a="home">⌂ Всі</button>`+tabs.map(t=>`<button data-a="nav" data-s="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  $("hint").textContent=HINT[s];
  let h="",f="";
@@ -207,7 +207,7 @@ function render(){
   else{const n=loaded().length;
   h=`<input class="s" id="q" placeholder="Номер або назва (напр. сме)" value="${S.q}" autocomplete="off"><div id="list">${listHtml("m")}</div>`;
   const w=unc("m").length;
-  f=`<button class="btn go" data-a="pinM" ${n&&!w?"":"disabled"}>ВСЕ ЗАВАНТАЖЕНО · ${n} поз.</button>`+(w?gateHtml("m",w):`<div class="fine" style="text-align:center">Усі позиції підтверджено. Далі: PIN ${need("m").join(" і ")}</div>`);}}
+  f=`<button class="btn go" data-a="pinM" ${n&&!w?"":"disabled"}>ВСЕ ЗАВАНТАЖЕНО · ${n} поз.</button>`+(w?gateHtml("m",w):(n?`<div class="fine" style="text-align:center">Усі позиції підтверджено. Далі: PIN ${need("m").join(" і ")}</div>`:""));}}
  if(s==="invoice"){
   if(!S.released){h=`<div class="card">Накладна з'явиться після відпуску.</div>`;f=``;}
   else{h=`<table><tr><th>№</th><th>Товар</th><th>Взято</th><th>Довіз</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td>${i.id}</td><td class="l">${i.name}</td><td>${fmt(S.m[i.id]||0,i.u)}</td><td>${S.dov[i.id]?fmt(S.dov[i.id],i.u):"—"}</td><td>${String(i.price).replace(".",",")}</td><td>${Math.round(taken(i)*i.price).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div class="total">Разом видано<span>${money(issued())}</span></div>`;
@@ -308,7 +308,7 @@ function initApp(){try{const q=new URL(location.href).searchParams.get("s");if(q
 async function sha(pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("szf|"+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function raw(o,cb){if(!APP){cb({ok:false,err:"noapp"});return;}
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
- fetch(APP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o),signal:ac.signal}).then(r=>r.json()).then(r=>{clearTimeout(tm);cb(r);}).catch(()=>{clearTimeout(tm);cb({ok:false,err:"net"});});}
+ fetch(APP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({cv:CV},o)),signal:ac.signal}).then(r=>r.json()).then(r=>{clearTimeout(tm);cb(r);}).catch(()=>{clearTimeout(tm);cb({ok:false,err:"net"});});}
 function relogin(cb){if(!LASTH){cb(false);return;}raw({action:"loginh",h:LASTH},r=>{if(r.ok){TOKEN=r.token;PB=r.pinbook||PB;cb(true);}else cb(false);});}
 function call(o,cb){if(o.token===undefined)o.token=TOKEN;
  const go1=()=>raw(o,r=>{if(r.err==="session"){if(o._retry){cb(r);return;}o._retry=1;relogin(ok=>{if(ok){o.token=TOKEN;go1();}else{TOKEN="";if(r&&!o.quiet)drawLogin("Сеанс закінчився. Введіть PIN знову.");cb({ok:false,err:"net"});}});return;}cb(r);});
@@ -360,9 +360,13 @@ let LASTV={},POLLBUSY=0,POLLN=0;
 function fetchStates(cb){call({action:"states",quiet:1},r=>{let ok=false;if(r.ok&&S&&S!==HOMEST&&!Object.keys(DIRTY).length){ok=true;const a=newPrices(r),b=mergeStates(r.states);if((a||b)&&!$("sheet").classList.contains("on"))render();else popTick();}cb(ok);});}
 /* опит кожні 3 с, поки відкрито маршрут: дуже легкий запит «версії»; повні дані беремо, лише коли версія змінилась */
 function pollTick(){if(!TOKEN||document.hidden||POLLBUSY||!S||S===HOMEST||!R||!R[cur]||Object.keys(DIRTY).length)return;POLLBUSY=1;
- call({action:"poll",quiet:1},r=>{if(!r.ok){POLLBUSY=0;return;}const no=R[cur]&&R[cur].no,v=r.vers;
+ const no0=R[cur]&&R[cur].no;
+ call({action:"poll",quiet:1,route:no0,v:LASTV[no0]},r=>{if(!r.ok){POLLBUSY=0;return;}const no=R[cur]&&R[cur].no,v=r.vers;
   if(v===null||v===undefined){POLLN++;if(POLLN%4===0)fetchStates(()=>{POLLBUSY=0;});else POLLBUSY=0;return;}
-  const nv=v[no];if(nv!==undefined&&LASTV[no]===nv){POLLN++;if(POLLN%10===0){fetchStates(()=>{POLLBUSY=0;});return;}POLLBUSY=0;popTick();return;}
+  const nv=v[no];
+  /* швидкий шлях: сервер одразу віддав змінений стан маршруту — без другого запиту */
+  if(r.state&&nv!==undefined&&String(r.state.no)===String(no)&&S&&S!==HOMEST&&!Object.keys(DIRTY).length){const b=mergeStates({[no]:r.state.o});LASTV[no]=nv;POLLBUSY=0;if(b&&!$("sheet").classList.contains("on"))render();else popTick();return;}
+  if(nv!==undefined&&LASTV[no]===nv){POLLN++;if(POLLN%10===0){fetchStates(()=>{POLLBUSY=0;});return;}POLLBUSY=0;popTick();return;}
   fetchStates(ok=>{if(ok&&nv!==undefined)LASTV[no]=nv;POLLBUSY=0;});});}
 setInterval(pollTick,3000);
 window.addEventListener("pagehide",()=>{if(TOKEN)flush();});
