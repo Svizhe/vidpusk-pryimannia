@@ -89,7 +89,7 @@ textarea{width:100%;min-height:110px;margin-top:8px;padding:10px;font-size:16px;
 let ITEMS=[],TOKEN="",DATE="",WDAY="",REC={},PENDING=[],DIRTY={},NEEDDRV=false;
 let S,R,cur=0;
 const fresh=()=>({screen:"morning",m:{},e:{},dov:{},q:"",flag:{},released:false,accepted:false,cashDone:false,cashRecv:false,printed:false,bills:{},exp:"",expWhy:"",prices:{},by:{},ok:{m:{},e:{},dov:{}},no:{m:{},e:{},dov:{}},au:{m:{},e:{},dov:{}},impm:{},sg:{m:{},e:{}}});
-const CV=5;
+const CV=6;
 function status(){return S.cashDone?(S.cashRecv?["Касу здано","done","report"]:["Каса в керівника","miss","cash"]):S.accepted?["Здає касу","miss","cash"]:S.released?(Object.keys(S.e).length?["Приймається","miss","evening"]:["У дорозі","","invoice"]):Object.keys(S.m).length?["Відпускається","miss","morning"]:["Чекає відпуску","",""];}
 function home(){S=HOMEST;S.screen="home";S.q="";render();window.scrollTo(0,0);}
 let ME=null;const HOMEST={screen:"home",q:""};S=HOMEST;
@@ -111,7 +111,7 @@ function homeHtml(){const keep=S;let done=0,cash=0;
  S=keep;
  const note=SHOWALL?"Показано всі маршрути.":(td.length?"Показано маршрути, які виїжджають сьогодні.":"На сьогодні за графіком маршрутів немає, показано всі.");
  const tog=all.length>use.length||SHOWALL?`<button class="btn" data-a="allroutes">${SHOWALL?"Тільки маршрути на сьогодні":"Показати всі маршрути (підміна)"}</button>`:"";
- return `<div class="card"><b>Машини на сьогодні.</b><br>${note} Натисніть маршрут, який зараз відпускаєте або приймаєте.</div>${h}${isS?"":`<div class="total">Здано кас: ${done} з ${use.length}<span>${money(cash)}</span></div>`}${tog}<div class="fine" style="text-align:center;margin-top:10px;opacity:.7">Версія додатка: 11</div>`;}
+ return `<div class="card"><b>Машини на сьогодні.</b><br>${note} Натисніть маршрут, який зараз відпускаєте або приймаєте.</div>${h}${isS?"":`<div class="total">Здано кас: ${done} з ${use.length}<span>${money(cash)}</span></div>`}${tog}<div class="fine" style="text-align:center;margin-top:10px;opacity:.7">Версія додатка: 12</div>`;}
 const $=id=>document.getElementById(id);
 const fmt=(v,u)=>u==="кг"?v.toFixed(2).replace(".",","):u==="грн"?Math.round(v).toLocaleString("uk-UA"):String(Math.round(v*100)/100).replace(".",",");
 const pr=v=>String(v).replace(".",",");
@@ -149,7 +149,7 @@ const sum=i=>Math.round(sold(i)*cpr(i));
 const loaded=()=>ITEMS.filter(i=>taken(i)>0);
 const spNote=()=>{const a=loaded().filter(i=>cpr(i)!==i.price);return a.length?`<div class="fine" style="text-align:center">${a.map(i=>i.name+": для каси ціна "+pr(cpr(i))+" грн (прайс "+pr(i.price)+" грн)").join("<br>")}</div>`:"";};
 const total=()=>loaded().reduce((a,i)=>a+sum(i),0);
-const issued=()=>loaded().reduce((a,i)=>a+Math.round(taken(i)*i.price),0);
+const issued=()=>loaded().reduce((a,i)=>a+Math.round(taken(i)*cpr(i)),0);
 const pending=()=>loaded().filter(i=>S.e[i.id]===undefined);
 function go(s){
  if(s==="cash"&&S.accepted&&!S.printed)s="eprint";
@@ -167,7 +167,7 @@ report:"Що отримає керівник і як із цього рахує�
 const chips=()=>{if(!R||!TODAY.length)return"";const keep=S;let out="";R.forEach((r,k)=>{if(!TODAY.includes(r.no)&&k!==cur)return;S=r.st;const st=status();S=keep;if(r.st.cashDone&&k!==cur)return;out+=`<button class="mini" data-a="swroute" data-k="${k}" style="flex:0 0 auto;margin:0 4px 0 0;min-width:46px;${k===cur?"outline:3px solid #1f4e63;":""}${st[1]==="done"?"opacity:.7;":""}">${r.no}<small style="display:block;font-size:9px;font-weight:normal">${st[0]}</small></button>`;});return out?`<div style="display:flex;overflow-x:auto;padding:4px 0 8px">${out}</div>`:"";};
 function row(i,mode){
  const store=mode==="m"?S.m:S.e,v=store[i.id],has=v!==undefined,fl=mode==="e"&&S.flag[i.id];
- const small=mode==="m"?`${i.rec>0?"рек. "+fmt(i.rec,i.u)+" "+i.u+" · ":""}${i.u==="грн"?"сума":pr(i.price)+" грн"}`:`взято ${fmt(taken(i),i.u)} ${i.u}${S.dov[i.id]?" (з довозом)":""}`;
+ const small=mode==="m"?`${i.rec>0?"рек. "+fmt(i.rec,i.u)+" "+i.u+" · ":""}${i.u==="грн"?"сума":pr(cpr(i))+" грн"+cpn(i)}`:`взято ${fmt(taken(i),i.u)} ${i.u}${S.dov[i.id]?" (з довозом)":""}`;
  const extra=mode==="e"&&has?"<small>продано "+calc(i,v)+"</small>":"";
 const cf=!has?"":okOf(mode,i.id)?"ok":noOf(mode,i.id)?"no":"wait",mk=cf==="ok"?"✔":cf==="no"?"✖":"⏳";
  const cmsg=cf==="no"?"<small><b>✖ Не підтверджено: перевірте і внесіть ще раз</b></small>":cf==="wait"?"<small>⏳ чекає підтвердження</small>":"";
@@ -203,7 +203,7 @@ function popTick(){const el=$("pop");if(!el)return;const D=(P?[]:dovList());
  const isNew=!(POP&&POP.k===it.k&&POP.id===it.i.id&&POP.v===v);POP={k:it.k,id:it.i.id,v};POPSIG=sig;
  const i=it.i,au=AUN[S.au[it.k][i.id]]||"",r=R[cur];let body;
  if(it.k==="dov"){body=`<div class="pt">Маршрут № ${r.no} · ДОВІЗ · вніс: ${au}</div><b class="pn">${i.name}</b><div class="pq">+${fmt(v,i.u)} ${i.u}</div><div class="pf">Продавець записав довіз на маршруті. Цей товар справді відправлено в такій кількості?</div>`;}
- else if(it.k==="m"){body=`<div class="pt">Маршрут № ${r.no} · ранок · внесла: ${au}</div><b class="pn">${i.name}</b><div class="pq">${fmt(v,i.u)} ${i.u}</div><div class="pf">${i.u==="грн"?"":"ціна "+pr(i.price)+" грн · "}сума <b>${money(i.u==="грн"?v:Math.round(v*i.price))}</b></div>`;}
+ else if(it.k==="m"){body=`<div class="pt">Маршрут № ${r.no} · ранок · внесла: ${au}</div><b class="pn">${i.name}</b><div class="pq">${fmt(v,i.u)} ${i.u}</div><div class="pf">${i.u==="грн"?"":"ціна "+pr(cpr(i))+" грн"+cpn(i)+" · "}сума <b>${money(i.u==="грн"?v:Math.round(v*cpr(i)))}</b></div>`;}
  else{const tk=taken(i),sl=Math.round((tk-v)*100)/100;body=`<div class="pt">Маршрут № ${r.no} · вечір · внесла: ${au}</div><b class="pn">${i.name}</b><div class="pt" style="margin-top:6px">${v===0?"ЗАЛИШОК 0 · продано все":"ПОВЕРНЕННЯ (залишок)"}</div><div class="pq">${fmt(v,i.u)} ${i.u}</div><div class="pf">взято ${fmt(tk,i.u)} · продано ${fmt(sl,i.u)} ${i.u}<br>до каси <b>${money(i.u==="грн"?sl:Math.round(sl*cpr(i)))}</b></div>`;}
  el.innerHTML=`<div class="pbox">${body}<button class="btn go" data-a="popok">ВІРНО</button><button class="btn bad" data-a="popno">НЕ ТАК</button><div class="pc">Ще на підтвердження: ${L.length}${MYC()==="H"?' · <a href="#" data-a="headconf" style="color:inherit">закрити</a>':""}</div></div>`;
  el.classList.add("on");if(isNew&&navigator.vibrate){try{navigator.vibrate([180,80,180]);}catch(e){}}}
@@ -223,7 +223,7 @@ function render(){
  const tab=s==="check"||s==="confirm"||s==="eprint"?"evening":s;
  const r=R[cur]||{},isH=s==="home";
  $("title").textContent=isH?"Приладна · "+DATE.slice(0,5):"Маршрут № "+r.no;
- $("sub").textContent=isH?(ME?ME[0]:"")+" · маршрути на сьогодні":r.seller+" · "+(r.driver||"водій —")+(ME?" · вхід: "+ME[0]:"")+" · v11";
+ $("sub").textContent=isH?(ME?ME[0]:"")+" · маршрути на сьогодні":r.seller+" · "+(r.driver||"водій —")+(ME?" · вхід: "+ME[0]:"")+" · v12";
  $("nav").innerHTML=isH?"":`<button data-a="home">⌂ Всі</button>`+tabs.map(t=>`<button data-a="nav" data-s="${t[0]}" class="${tab===t[0]?"on":""}">${t[1]}</button>`).join("");
  $("hint").textContent=HINT[s];
  let h="",f="";
@@ -237,7 +237,7 @@ function render(){
   f=(n&&!w?sgBox("m"):"")+`<button class="btn go" data-a="pinM" ${n&&!w&&!done?"":"disabled"}>${done?"✔ Ви підписали. Чекаємо другу сторону":"ВСЕ ЗАВАНТАЖЕНО · "+n+" поз. · ВАШ PIN"}</button>`+(n&&!w&&!IS_S()&&!sgOk("m","s")?`<button class="btn soft" data-a="pinMs">У продавця немає телефона: його PIN тут</button>`:"")+(w?gateHtml("m",w):(n&&!done?`<div class="fine" style="text-align:center">Усі позиції підтверджено. Кожен підписує свій PIN у своєму телефоні.</div>`:""));}}
  if(s==="invoice"){
   if(!S.released){h=`<div class="card">Накладна з'явиться після відпуску.</div>`;f=``;}
-  else{h=`<table><tr><th>№</th><th>Товар</th><th>Взято</th><th>Довіз</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td>${i.id}</td><td class="l">${i.name}</td><td>${fmt(S.m[i.id]||0,i.u)}</td><td>${S.dov[i.id]?fmt(S.dov[i.id],i.u):"—"}</td><td>${String(i.price).replace(".",",")}</td><td>${Math.round(taken(i)*i.price).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div class="total">Разом видано<span>${money(issued())}</span></div>${dovStatus()}${IS_S()?DOVHELP:""}`;
+  else{h=`<table><tr><th>№</th><th>Товар</th><th>Взято</th><th>Довіз</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td>${i.id}</td><td class="l">${i.name}</td><td>${fmt(S.m[i.id]||0,i.u)}</td><td>${S.dov[i.id]?fmt(S.dov[i.id],i.u):"—"}</td><td>${String(cpr(i)).replace(".",",")}</td><td>${Math.round(taken(i)*cpr(i)).toLocaleString("uk-UA")}</td></tr>`).join("")}</table>${spNote()}<div class="total">Разом видано<span>${money(issued())}</span></div>${dovStatus()}${IS_S()?DOVHELP:""}`;
   f=`<button class="btn soft" data-a="dov">+ Довіз</button>`;}}
  if(s==="evening"){
   if(S.accepted){h=`<div class="total">Каса до здачі<span>${money(total())}</span></div>`;f=`<button class="btn go" data-a="nav" data-s="cash">ДАЛІ →</button>`;}
@@ -262,7 +262,7 @@ function render(){
   if(S.accepted){const fact=cashFact(),d=S.cashDone?fact+(+S.exp||0)-total():null;
    today=`<div class="card"><b>Сьогодні, маршрут ${R[cur].no}</b><div class="kv"><span>Видано</span><b>${money(issued())}</b></div><div class="kv"><span>Продано</span><b>${money(total())}</b></div><div class="kv"><span>Гроші отримав керівник</span><b>${S.cashRecv?"так":(S.cashDone?"ще ні":"—")}</b></div><div class="kv"><span>Каса факт</span><b>${S.cashDone?money(fact):"ще не здано"}</b></div>${(+S.exp)?`<div class="kv"><span>Додаткові витрати</span><b>${money(+S.exp)} · ${esc(S.expWhy||"")}</b></div>`:""}<div class="kv"><span>Недостача / надлишок</span><b>${d===null?"—":(d>0?"+":"")+d+" грн"}</b></div><div class="kv"><span>Продано в нуль</span><b>${loaded().filter(i=>S.e[i.id]===0).length} поз.</b></div></div>`;}
   let got="";
-  if(S.released&&!S.accepted)got=`<div class="card"><b>Керівнику прийшло після ранкових PIN</b></div><table><tr><th>Товар</th><th>Видано</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${Math.round(taken(i)*i.price).toLocaleString("uk-UA")}</td></tr>`).join("")}<tr><td class="l" colspan="2"><b>Разом видано</b></td><td><b>${issued().toLocaleString("uk-UA")}</b></td></tr></table>`;
+  if(S.released&&!S.accepted)got=`<div class="card"><b>Керівнику прийшло після ранкових PIN</b></div><table><tr><th>Товар</th><th>Видано</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${Math.round(taken(i)*cpr(i)).toLocaleString("uk-UA")}</td></tr>`).join("")}<tr><td class="l" colspan="2"><b>Разом видано</b></td><td><b>${issued().toLocaleString("uk-UA")}</b></td></tr></table>`;
   if(S.accepted)got=`<div class="card"><b>Керівнику прийшло після вечірніх PIN</b></div><table><tr><th>Товар</th><th>Видано</th><th>Повер.</th><th>Прод.</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${fmt(S.e[i.id],i.u)}</td><td>${fmt(sold(i),i.u)}</td><td>${sum(i).toLocaleString("uk-UA")}</td></tr>`).join("")}<tr><td class="l" colspan="4"><b>Каса маршруту ${R[cur].no} · ${R[cur].seller}</b></td><td><b>${total().toLocaleString("uk-UA")}</b></td></tr></table>`;
   const rc=ITEMS.filter(i=>i.rec>0);
   h=got+today+(rc.length?`<div class="card"><b>Рекомендації на сьогодні (за останні такі самі дні)</b></div><table><tr><th>Товар</th><th>Рек.</th><th>Взято</th></tr>${rc.map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(i.rec,i.u)}</td><td>${taken(i)?fmt(taken(i),i.u):"—"}</td></tr>`).join("")}</table>`:`<div class="card">Рекомендацій поки немає: потрібні дані за кілька однакових днів тижня.</div>`);}
@@ -274,7 +274,7 @@ function calcCash(){
  [1000,500,200,100,50,20,1].forEach(n=>{const v=n*(+S.bills[n]||0);$("b"+n).textContent=v?v.toLocaleString("uk-UA"):"";});
  const d=cashFact()+(+S.exp||0)-total();
  $("diff").innerHTML=`<div class="card" style="text-align:center;font-size:19px;font-weight:bold;background:var(${d===0?"--ok":"--warn"})">Пораховано ${money(cashFact())}<br>${d===0?"Сходиться ✓":d<0?"Недостача "+money(-d):"Надлишок "+money(d)}${(d!==0&&Math.abs(d)<=20)?'<div class="fine" style="font-weight:normal">Дрібна різниця. Причину вказувати не треба.</div>':""}</div>`;}
-function paper(){const r=R[cur];return `<div id="paper" style="background:#fff;color:#000;border:1px solid #999;padding:10px;margin-top:8px;font-size:12px"><div style="text-align:center;font-weight:bold;font-size:15px">НАКЛАДНА · Приладна</div><div>${DATE} · Маршрут № ${r.no}</div><div>Продавець: ${r.seller} · Водій: ${r.driver}</div><table style="background:#fff;color:#000"><tr><th>№</th><th>Товар</th><th>Взято</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td>${i.id}</td><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${pr(i.price)}</td><td>${Math.round(taken(i)*i.price).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div style="text-align:right;font-weight:bold;margin-top:6px">Разом: ${money(issued())}</div><div style="margin-top:14px">Відпустив ______________</div><div style="margin-top:12px">Прийняв ______________</div></div>`;}
+function paper(){const r=R[cur];return `<div id="paper" style="background:#fff;color:#000;border:1px solid #999;padding:10px;margin-top:8px;font-size:12px"><div style="text-align:center;font-weight:bold;font-size:15px">НАКЛАДНА · Приладна</div><div>${DATE} · Маршрут № ${r.no}</div><div>Продавець: ${r.seller} · Водій: ${r.driver}</div><table style="background:#fff;color:#000"><tr><th>№</th><th>Товар</th><th>Взято</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td>${i.id}</td><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${pr(cpr(i))}</td><td>${Math.round(taken(i)*cpr(i)).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div style="text-align:right;font-weight:bold;margin-top:6px">Разом: ${money(issued())}</div><div style="margin-top:14px">Відпустив ______________</div><div style="margin-top:12px">Прийняв ______________</div></div>`;}
 function paper2(){const r=R[cur];return `<div style="background:#fff;color:#000;border:1px solid #999;padding:8px;font-size:12px"><div style="text-align:center;font-weight:bold;font-size:15px">НАКЛАДНА · Приладна · вечір</div><div>${DATE} · Маршрут № ${r.no}</div><div>Продавець: ${r.seller} · Водій: ${r.driver}</div><table style="background:#fff;color:#000"><tr><th>Товар</th><th>Взято</th><th>Зал.</th><th>Прод.</th><th>Ціна</th><th>Сума</th></tr>${loaded().map(i=>`<tr><td class="l">${i.name}</td><td>${fmt(taken(i),i.u)}</td><td>${fmt(S.e[i.id],i.u)}</td><td>${fmt(sold(i),i.u)}</td><td>${pr(cpr(i))}</td><td>${sum(i).toLocaleString("uk-UA")}</td></tr>`).join("")}</table><div style="text-align:right;font-weight:bold;margin-top:6px">Каса: ${money(total())}</div><div style="margin-top:14px">Здав ______________</div><div style="margin-top:12px">Прийняв ______________</div></div>`;}
 /* ---------- нижнє вікно ---------- */
 let E=null;
@@ -306,7 +306,7 @@ function save(){
  if(mode==="m"){S.m[i.id]=v;markBy("m");if(noOf("m",i.id))reask("m",i.id);hide();S.q="";render();return;}
  if(mode==="m_old"){E.val=v;show(head("Продавець, перевірте")+`<div class="card" style="text-align:center"><b style="font-size:20px">${i.name}</b><div style="font-size:46px;font-weight:bold;margin-top:8px">${fmt(v,i.u)} ${i.u}</div></div>${was}<button class="btn go" data-a="yes">ВІРНО</button><button class="btn bad" ${back}>НЕ ТАК — переважити</button>`);return;}
  if(mode==="e"){S.e[i.id]=v;delete S.flag[i.id];markBy("e");if(noOf("e",i.id))reask("e",i.id);hide();S.q="";render();return;}
- if(mode==="e_old"){E.val=v;show(head("Продавець, перевірте")+`<div class="card" style="text-align:center"><b style="font-size:20px">${i.name}</b></div><div class="retbig"><div>ПОВЕРНЕННЯ</div><b>${fmt(v,i.u)} ${i.u}</b></div>${was}<div class="fine">взято ${fmt(taken(i),i.u)} · продано ${fmt(Math.round((taken(i)-v)*100)/100,i.u)} ${i.u}<br>${i.u==="грн"?"":"ціна "+pr(i.price)+" грн · "}до каси <b>${money((taken(i)-v)*cpr(i))}</b></div><button class="btn go" data-a="agree">ЗГОДЕН</button><div class="two"><button class="btn bad" ${back}>ПОВЕРНЕННЯ НЕ ТАК</button><button class="btn soft" data-a="noprice">ЦІНА НЕ ТА</button></div>`);return;}
+ if(mode==="e_old"){E.val=v;show(head("Продавець, перевірте")+`<div class="card" style="text-align:center"><b style="font-size:20px">${i.name}</b></div><div class="retbig"><div>ПОВЕРНЕННЯ</div><b>${fmt(v,i.u)} ${i.u}</b></div>${was}<div class="fine">взято ${fmt(taken(i),i.u)} · продано ${fmt(Math.round((taken(i)-v)*100)/100,i.u)} ${i.u}<br>${i.u==="грн"?"":"ціна "+pr(cpr(i))+" грн"+cpn(i)+" · "}до каси <b>${money((taken(i)-v)*cpr(i))}</b></div><button class="btn go" data-a="agree">ЗГОДЕН</button><div class="two"><button class="btn bad" ${back}>ПОВЕРНЕННЯ НЕ ТАК</button><button class="btn soft" data-a="noprice">ЦІНА НЕ ТА</button></div>`);return;}
  if(mode==="d"){E.val=v;const cur0=S.dov[i.id]||0,sel=IS_S();show(head("Довіз: перевірте")+`<div class="card" style="text-align:center"><b style="font-size:20px">${i.name}</b><div style="font-size:46px;font-weight:bold;margin-top:8px">+${fmt(v,i.u)} ${i.u}</div></div>${cur0?`<div class="fine">Вже записано довозу: <b>${fmt(cur0,i.u)} ${i.u}</b></div>`:""}<div class="fine">PIN не потрібен. ${sel?"Фасувальниця підтвердить довіз кнопкою «ВІРНО». До підтвердження вечір не підписується.":"Продавець отримає повідомлення про довіз."}</div><button class="btn go" data-a="dovadd">ЗАПИСАТИ ДОВІЗ (додати${cur0?" до "+fmt(cur0,i.u):""})</button>${cur0?`<button class="btn soft" data-a="dovset">ЗАМІНИТИ: довіз буде ${fmt(v,i.u)} ${i.u}</button>`:""}${cur0&&!sel?`<button class="btn soft" data-a="dovdel">ПРИБРАТИ довіз (${fmt(cur0,i.u)} ${i.u})</button>`:""}<button class="btn bad" data-a="close">СКАСУВАТИ</button>`);return;}
  hide();S.q="";render();}
 /* ---------- кольори ---------- */
@@ -359,7 +359,7 @@ function mergeStates(states){let changed=false;R.forEach(x=>{const o=states[x.no
  const so=x.seller,dr0=x.driver;const live=S&&S!==HOMEST&&S===x.st;
  if(live){if(applyServer(x,o.st))changed=true;}else{x.st=Object.assign(fresh(),o.st);if(S&&cur!==undefined&&R[cur]===x)S=x.st;}
  if(live&&(so!==x.seller||dr0!==x.driver))changed=true;x.base=snap(Object.assign(fresh(),o.st));x.sent=sigOf(x.st,x.seller,x.driver);});return changed;}
-function newPrices(r){if(r.date&&DATE&&r.date!==DATE&&!Object.keys(DIRTY).length){location.reload();return false;}let ch=false;if(r.prices)ITEMS.forEach(i=>{const v=r.prices[i.id];if(v!==undefined&&v!==i.base){const own=R&&R[cur]&&S&&S.prices&&S.prices[i.id]!==undefined;if(i.price===i.base&&!own)i.price=v;i.base=v;ch=true;}});return ch;}
+function newPrices(r){if(r.date&&DATE&&r.date!==DATE&&!Object.keys(DIRTY).length){location.reload();return false;}let ch=false;if(r.prices)ITEMS.forEach(i=>{const v=r.prices[i.id];if(v!==undefined&&v!==i.base){const own=R&&R[cur]&&S&&S.prices&&S.prices[i.id]!==undefined;if(i.price===i.base&&!own){i.price=v;i.cp=i.sp||v;}i.base=v;ch=true;}});return ch;}
 const sigOf=(st,se,dr)=>JSON.stringify([st.m,st.dov,st.e,st.flag,st.prices,st.by,st.sg,st.released,st.accepted,st.cashDone,st.cashRecv,st.printed,st.bills,st.exp,st.expWhy,se,dr]);
 function afterLogin(){
  if(ME[1]==="seller"&&ME[2].length===1){const k=R.findIndex(x=>x.no===ME[2][0]);if(k<0){S=HOMEST;show(head("Маршрут не знайдено")+`<div class="card">Маршрут № ${ME[2][0]} немає в списку маршрутів. Зверніться до керівника.</div><button class="btn" data-a="logout">ВИЙТИ</button>`);return;}
